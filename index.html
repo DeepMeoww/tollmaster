@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toll Master — The Smart Toll Puzzle</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="console-frame">
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <button id="btn-home" class="pill-btn pill-btn-white" type="button" title="Return to Home Screen">
+          HOME SCREEN
+        </button>
+
+        <div class="title-banner">
+          <span class="title-text">TOLL MASTER</span>
+          <span class="title-sub">The Smart Toll Puzzle</span>
+        </div>
+
+        <div class="top-actions">
+          <span id="header-level-badge" class="pill-badge hidden">L1 · Basic</span>
+          <button id="btn-sound" class="pill-btn pill-btn-white icon-btn" type="button" title="Toggle Sound Effects">
+            🔊 Sound On
+          </button>
+          <button id="btn-rules" class="pill-btn pill-btn-white icon-btn" type="button" title="Game Rules & DSA Guide">
+            ? Rules
+          </button>
+        </div>
+      </header>
+
+      <!-- HOME SCREEN -->
+      <main id="home-screen" class="home-screen">
+        <section class="hero-card">
+          <div class="hero-sky">
+            <div class="sun-wrap" aria-hidden="true">
+              <svg class="sun-svg" viewBox="0 0 80 80" width="64" height="64">
+                <g stroke="#facc15" stroke-width="4" stroke-linecap="round">
+                  <line x1="40" y1="6" x2="40" y2="14" />
+                  <line x1="40" y1="66" x2="40" y2="74" />
+                  <line x1="6" y1="40" x2="14" y2="40" />
+                  <line x1="66" y1="40" x2="74" y2="40" />
+                  <line x1="16" y1="16" x2="22" y2="22" />
+                  <line x1="58" y1="58" x2="64" y2="64" />
+                  <line x1="64" y1="16" x2="58" y2="22" />
+                  <line x1="22" y1="58" x2="16" y2="64" />
+                </g>
+                <circle cx="40" cy="40" r="20" fill="#fde047" stroke="#eab308" stroke-width="2.5" />
+                <circle cx="33" cy="36" r="2.5" fill="#1e293b" />
+                <circle cx="47" cy="36" r="2.5" fill="#1e293b" />
+                <path d="M33 45 Q40 51 47 45" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div class="hero-copy">
+              <h1>Clear the Toll Plaza in Minimum Rounds!</h1>
+              <p>
+                Manage incoming vehicles using a <strong>FIFO Queue</strong>, schedule smart pairs using a
+                <strong>Greedy strategy</strong>, park long vehicles in the <strong>Waiting Area</strong>, and
+                rewind moves anytime with the <strong>LIFO Undo Stack</strong>.
+              </p>
+            </div>
+          </div>
+
+          <div class="quick-rules-strip">
+            <div class="rule-chip">
+              <span class="chip-badge chip-blue">1 Unit · 1 Pass</span>
+              <span><strong>Small Vehicle</strong> passes once &amp; exits immediately.</span>
+            </div>
+            <div class="rule-chip">
+              <span class="chip-badge chip-amber">2 Units · 2 Passes</span>
+              <span><strong>Long Vehicle</strong> fills the gate: Pass 1 &rarr; Waiting Area, Pass 2 &rarr; Exit.</span>
+            </div>
+            <div class="rule-chip">
+              <span class="chip-badge chip-green">Gate = 2 Units</span>
+              <span>Valid rounds: <strong>1 Small</strong>, <strong>2 Small</strong>, or <strong>1 Long pass</strong>.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="levels-section">
+          <div class="section-heading">
+            <h2>Select a Challenge Level</h2>
+            <span class="dsa-tag">Data Structures: Queue + Stack (Undo) + Greedy</span>
+          </div>
+          <div id="levels-grid" class="levels-grid"></div>
+        </section>
+
+        <section class="custom-wave-card">
+          <div class="custom-header">
+            <div>
+              <h3>Custom Wave Builder</h3>
+              <p>Generate your own queue and test Free Selection vs Strict FIFO optimal bounds.</p>
+            </div>
+            <button id="btn-play-custom" class="go-btn-sm" type="button">Launch Custom Wave</button>
+          </div>
+          <div class="custom-controls">
+            <label class="control-field">
+              <span>Small Vehicles (1u)</span>
+              <input id="custom-small" type="number" min="1" max="12" value="5" />
+            </label>
+            <label class="control-field">
+              <span>Long Vehicles (2u)</span>
+              <input id="custom-long" type="number" min="0" max="6" value="2" />
+            </label>
+            <label class="control-field">
+              <span>Selection Mode</span>
+              <select id="custom-mode">
+                <option value="free">Free Selection (Greedy)</option>
+                <option value="fifo">Strict FIFO</option>
+              </select>
+            </label>
+            <label class="control-field">
+              <span>Waiting Area Limit</span>
+              <select id="custom-waiting">
+                <option value="Infinity">Unlimited</option>
+                <option value="2">Max 2 Long Vehicles</option>
+                <option value="1">Max 1 Long Vehicle</option>
+              </select>
+            </label>
+            <label class="control-field">
+              <span>Arrival Order</span>
+              <select id="custom-pattern">
+                <option value="interleaved">Interleaved</option>
+                <option value="random">Randomized</option>
+              </select>
+            </label>
+          </div>
+        </section>
+      </main>
+
+      <!-- GAME SCREEN -->
+      <main id="game-screen" class="game-screen hidden">
+        <div class="game-layout">
+          <!-- Left: Animated Toll Plaza -->
+          <section class="plaza-column">
+            <div class="plaza-scene">
+              <!-- Sky & Sun -->
+              <div class="scene-sky">
+                <div class="sun-mini" aria-hidden="true">
+                  <svg viewBox="0 0 80 80" width="54" height="54">
+                    <g stroke="#facc15" stroke-width="4" stroke-linecap="round">
+                      <line x1="40" y1="6" x2="40" y2="14" />
+                      <line x1="40" y1="66" x2="40" y2="74" />
+                      <line x1="6" y1="40" x2="14" y2="40" />
+                      <line x1="66" y1="40" x2="74" y2="40" />
+                      <line x1="16" y1="16" x2="22" y2="22" />
+                      <line x1="58" y1="58" x2="64" y2="64" />
+                      <line x1="64" y1="16" x2="58" y2="22" />
+                      <line x1="22" y1="58" x2="16" y2="64" />
+                    </g>
+                    <circle cx="40" cy="40" r="20" fill="#fde047" stroke="#eab308" stroke-width="2.5" />
+                    <circle cx="33" cy="36" r="2.5" fill="#1e293b" />
+                    <circle cx="47" cy="36" r="2.5" fill="#1e293b" />
+                    <path d="M33 45 Q40 51 47 45" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" />
+                  </svg>
+                </div>
+
+                <div class="cloud cloud-1" aria-hidden="true"></div>
+                <div class="cloud cloud-2" aria-hidden="true"></div>
+
+                <!-- Waiting Area Bay -->
+                <div class="waiting-zone-wrapper">
+                  <div class="waiting-header">
+                    <span class="waiting-title">WAITING AREA</span>
+                    <span id="waiting-cap-badge" class="waiting-cap-badge">0 / &infin;</span>
+                  </div>
+                  <div id="waiting-area" class="waiting-area">
+                    <div class="waiting-empty-hint">Long vehicles stop here after Pass 1</div>
+                  </div>
+                </div>
+
+                <div class="level-pill-scene">
+                  <span id="scene-mode-tag">Free Selection</span>
+                </div>
+              </div>
+
+              <!-- Green Grass & Asphalt Road -->
+              <div class="scene-ground">
+                <div class="road-container">
+                  <!-- Queue (FIFO) Lane -->
+                  <div class="queue-section">
+                    <div class="lane-header">
+                      <span class="lane-tag">QUEUE (FIFO)</span>
+                      <span id="queue-count-tag" class="lane-sub">0 waiting</span>
+                      <span class="front-arrow">FRONT &rarr;</span>
+                    </div>
+                    <div id="queue-lane" class="queue-lane">
+                      <div class="road-dashes" aria-hidden="true"></div>
+                      <div id="queue-vehicles" class="queue-vehicles"></div>
+                    </div>
+                  </div>
+
+                  <!-- Toll Gate Booth & Barrier -->
+                  <div class="toll-gate-section">
+                    <div class="toll-label">TOLL GATE</div>
+                    <div class="toll-booth-wrap">
+                      <div class="toll-booth">
+                        <div class="booth-roof"></div>
+                        <div class="booth-window">
+                          <div class="operator-head">
+                            <div class="operator-cap"></div>
+                            <div class="operator-face">
+                              <span class="op-eye"></span>
+                              <span class="op-eye"></span>
+                              <span class="op-smile"></span>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="booth-base"></div>
+                      </div>
+                      <div id="gate-barrier" class="gate-barrier" aria-hidden="true">
+                        <div class="barrier-post"></div>
+                        <div class="barrier-arm"></div>
+                      </div>
+                    </div>
+                    <div id="gate-transit-layer" class="gate-transit-layer" aria-hidden="true"></div>
+                  </div>
+
+                  <!-- Exit Road -->
+                  <div class="exit-section">
+                    <div class="exit-road">
+                      <div class="road-dashes" aria-hidden="true"></div>
+                      <div id="exited-preview" class="exited-preview"></div>
+                    </div>
+                    <div class="exit-sign-row">
+                      <div class="exit-sign">EXIT &gt;&gt;</div>
+                      <span id="exited-count-badge" class="exited-badge">Cleared: 0</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Feedback & Action Bar -->
+            <div class="plaza-footer">
+              <div id="feedback-banner" class="feedback-banner info">
+                Click vehicle(s) in the Queue or Waiting Area to load the Toll Gate.
+              </div>
+              <div class="footer-tools">
+                <button id="btn-hint" class="tool-btn" type="button">💡 Greedy Hint</button>
+                <button id="btn-inspector" class="tool-btn" type="button">🔍 DSA State</button>
+                <button id="btn-reset" class="tool-btn tool-btn-danger" type="button">↺ Reset</button>
+              </div>
+            </div>
+
+            <!-- Collapsible Live DSA Inspector -->
+            <section id="dsa-inspector" class="dsa-inspector hidden">
+              <div class="inspector-grid">
+                <div class="inspector-box">
+                  <h4>Queue (FIFO Array)</h4>
+                  <code id="insp-queue">[]</code>
+                </div>
+                <div class="inspector-box">
+                  <h4>Waiting Area (Pass 1 Done)</h4>
+                  <code id="insp-waiting">[]</code>
+                </div>
+                <div class="inspector-box">
+                  <h4>Undo Stack (LIFO Top &rarr; Right)</h4>
+                  <code id="insp-stack">[]</code>
+                </div>
+                <div class="inspector-box">
+                  <h4>Optimal Bound Formula</h4>
+                  <code id="insp-formula">ceil(S/2) + 2L</code>
+                </div>
+              </div>
+            </section>
+          </section>
+
+          <!-- Right: Round, Gate Units, Undo Stack, Go -->
+          <aside class="control-column">
+            <div class="round-pill" id="round-pill">ROUND 1</div>
+
+            <!-- Gate Preview Box -->
+            <div class="gate-card">
+              <div class="gate-card-header">
+                <span>Gate = 2 units</span>
+                <span id="unit-meter-text" class="unit-meter-text">0 / 2 units</span>
+              </div>
+
+              <div class="unit-bars" aria-hidden="true">
+                <div id="unit-slot-1" class="unit-slot">1u</div>
+                <div id="unit-slot-2" class="unit-slot">1u</div>
+              </div>
+
+              <div id="gate-preview-slots" class="gate-preview-slots">
+                <span class="preview-placeholder">Select vehicle(s)</span>
+              </div>
+
+              <div id="gate-action-label" class="gate-action-label">
+                Pick 1–2 small or 1 long
+              </div>
+
+              <button id="btn-clear-selection" class="clear-sel-btn hidden" type="button">
+                Clear Selection
+              </button>
+            </div>
+
+            <!-- Undo Stack Panel -->
+            <div class="undo-card">
+              <div class="undo-header">UNDO STACK</div>
+              <div id="undo-stack-list" class="undo-stack-list">
+                <span class="stack-empty">EMPTY (LIFO)</span>
+              </div>
+              <button id="btn-undo" class="undo-btn" type="button" disabled>
+                &crarr; UNDO (POP)
+              </button>
+            </div>
+
+            <!-- GO Button -->
+            <button id="btn-go" class="go-btn" type="button" disabled>
+              GO!
+            </button>
+
+            <!-- Best Rounds Footer -->
+            <div class="best-card">
+              <span class="best-label">Best: <strong id="best-rounds-val">0</strong> rounds</span>
+              <span class="remaining-est" id="remaining-est">Min left: 0</span>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- WIN MODAL -->
+  <div id="win-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="modal-card win-card">
+      <div id="win-stars" class="win-stars">⭐⭐⭐</div>
+      <h2 id="win-title">Plaza Cleared!</h2>
+      <p id="win-subtitle" class="win-subtitle">Every vehicle has safely passed the toll gate.</p>
+
+      <div class="win-stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">Rounds Used</span>
+          <strong id="win-rounds-used" class="stat-val">6</strong>
+        </div>
+        <div class="stat-box stat-best">
+          <span class="stat-label">Best Possible</span>
+          <strong id="win-best-rounds" class="stat-val">6</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Efficiency</span>
+          <strong id="win-efficiency" class="stat-val">100%</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Undos Used</span>
+          <strong id="win-undos" class="stat-val">0</strong>
+        </div>
+      </div>
+
+      <div class="win-log-box">
+        <h4>Round-by-Round Log</h4>
+        <ol id="win-moves-log" class="win-moves-log"></ol>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-win-next" class="go-btn-sm" type="button">Next Level &rarr;</button>
+        <button id="btn-win-replay" class="pill-btn pill-btn-white" type="button">Play Again</button>
+        <button id="btn-win-home" class="pill-btn pill-btn-white" type="button">Home Screen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RULES MODAL -->
+  <div id="rules-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="modal-card rules-card">
+      <div class="modal-head">
+        <h2 id="rules-title">How to Play Toll Master</h2>
+        <button id="btn-close-rules" class="close-x" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="rules-body">
+        <div class="rules-block">
+          <h3>1. Vehicles &amp; Gate Capacity (2 Units / Round)</h3>
+          <ul>
+            <li><strong>Small Vehicle (1 unit, 1 pass):</strong> Clears the toll gate in 1 pass and exits immediately.</li>
+            <li><strong>Long Vehicle (2 units, 2 passes):</strong> Fills the entire 2-unit gate on Pass 1 and parks in the <strong>Waiting Area</strong>. Needs a second 2-unit pass in a later round to exit!</li>
+            <li><strong>Valid Rounds:</strong> 1 small car (1u), 2 small cars (2u), or 1 pass of 1 long vehicle (2u).</li>
+            <li><strong>Invalid Rounds:</strong> 1 small + 1 long (3u) or 2 long vehicles (4u).</li>
+          </ul>
+        </div>
+        <div class="rules-block">
+          <h3>2. Levels &amp; Data Structures</h3>
+          <ul>
+            <li><strong>Queue (FIFO):</strong> Arriving vehicles wait in queue order, storing their type and remaining passes list.</li>
+            <li><strong>Stack (Undo - LIFO):</strong> Every round pushes a state snapshot onto the Undo Stack. Click <em>UNDO (POP)</em> to step back.</li>
+            <li><strong>Greedy Strategy (Levels 1 &amp; 2):</strong> Free selection! Always pair two small cars whenever available to achieve the theoretical minimum <code>ceil(S/2) + 2L</code> rounds.</li>
+            <li><strong>Strict FIFO (Levels 3 &amp; 4):</strong> Only the front queue vehicle(s) can be chosen; two small cars pair only if adjacent, and the Waiting Area has limited capacity!</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="dsa.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
